@@ -180,7 +180,7 @@ DEPENDENTS
 * [x] Table creation, primary keys, and foreign keys
 * [x] Sample data setup
 * [x] DML exercises execution & updates
-* [ ] 55 SQL queries implementation and verification
+* [x] 55 SQL queries implementation and verification
 * [x] Integrity constraints & Triggers implementation
 * [x] SQL script organization
 * [x] Project documentation (`README.md`)
