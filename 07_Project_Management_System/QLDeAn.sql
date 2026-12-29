@@ -943,11 +943,11 @@ GO
 -- có mức lương trên mức lương trung bình
 -- của phòng 'Nghiên cứu'.
 
-SELECT CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
+SELECT CONCAT_WS(' ', nv.HONV, nv.TENLOT, nv.TENNV) AS HOTEN_NV
 FROM NHANVIEN nv
 WHERE nv.MLUONG >
 (
-    SELECT (nv2.MLUONG)
+    SELECT AVG(nv2.MLUONG)
     FROM NHANVIEN nv2
     INNER JOIN PHONGBAN pb
         ON pb.MAPHG = nv2.PHONG

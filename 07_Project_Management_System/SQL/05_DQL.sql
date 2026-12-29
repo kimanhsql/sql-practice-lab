@@ -1,29 +1,29 @@
 -- Question 1
--- Find employees (MANV, HONV, TENLOT, TENNV)
+-- Find employees (EmployeeId, LastName, MiddleName, FirstName)
 -- working in department 'NC'.
 
 SELECT
-    MANV,
-    HONV,
-    TENLOT,
-    TENNV
-FROM NHANVIEN
-WHERE PHONG = 'NC';
+    EmployeeId,
+    LastName,
+    MiddleName,
+    FirstName
+FROM EMPLOYEES
+WHERE DepartmentId = 'NC';
 GO
 
 
 -- Question 2
--- Find employees (MANV, HONV, TENLOT, TENNV, PHAI)
+-- Find employees (EmployeeId, LastName, MiddleName, FirstName, Gender)
 -- with a salary greater than 2,000,000.
 
 SELECT
-    MANV,
-    HONV,
-    TENLOT,
-    TENNV,
-    PHAI
-FROM NHANVIEN
-WHERE MLUONG > 2000000;
+    EmployeeId,
+    LastName,
+    MiddleName,
+    FirstName,
+    Gender
+FROM EMPLOYEES
+WHERE Salary > 2000000;
 GO
 
 
@@ -32,12 +32,12 @@ GO
 -- belong to with a salary from 2,000,000 to 3,000,000.
 
 SELECT
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    pb.TENPHG
-FROM NHANVIEN nv
-INNER JOIN PHONGBAN pb
-    ON pb.MAPHG = nv.PHONG
-WHERE nv.MLUONG BETWEEN 2000000 AND 3000000;
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName,
+    d.DepartmentName
+FROM EMPLOYEES e
+INNER JOIN DEPARTMENTS d
+    ON d.DepartmentId = e.DepartmentId
+WHERE e.Salary BETWEEN 2000000 AND 3000000;
 GO
 
 
@@ -46,20 +46,20 @@ GO
 -- or employees with a salary greater than 3,000,000 in department DH.
 
 SELECT
-    MANV,
-    CONCAT_WS(' ',HONV,TENLOT,TENNV) AS HOTEN_NV
-FROM NHANVIEN
-WHERE (MLUONG > 2500000 AND PHONG = 'NC')
-    OR (MLUONG > 3000000 AND PHONG = 'DH');
+    EmployeeId,
+    CONCAT_WS(' ', LastName, MiddleName, FirstName) AS FullName
+FROM EMPLOYEES
+WHERE (Salary > 2500000 AND DepartmentId = 'NC')
+    OR (Salary > 3000000 AND DepartmentId = 'DH');
 GO
 
 
 -- Question 5
--- List the full names of employees in 'Tp HCM'.
+-- List the full names of employees in 'Ho Chi Minh City'.
 
-SELECT CONCAT_WS(' ',HONV,TENLOT,TENNV) AS HOTEN_NV
-FROM NHANVIEN
-WHERE DCHI LIKE N'%Tp HCM%';
+SELECT CONCAT_WS(' ', LastName, MiddleName, FirstName) AS FullName
+FROM EMPLOYEES
+WHERE Address LIKE N'%Ho Chi Minh City%';
 GO
 
 
@@ -67,20 +67,20 @@ GO
 -- List the full names of employees
 -- whose last name starts with the character 'N'.
 
-SELECT CONCAT_WS(' ',HONV,TENLOT,TENNV) AS HOTEN_NV
-FROM NHANVIEN
-WHERE HONV LIKE N'N%';
+SELECT CONCAT_WS(' ', LastName, MiddleName, FirstName) AS FullName
+FROM EMPLOYEES
+WHERE LastName LIKE N'N%';
 GO
 
 
 -- Question 7
--- List the birth date and address of employee 'Đinh Bá Tiến'.
+-- List the birth date and address of employee 'Dinh Ba Tien'.
 
 SELECT
-    NGSINH,
-    DCHI
-FROM NHANVIEN
-WHERE CONCAT_WS(' ',HONV,TENLOT,TENNV) = N'Đinh Bá Tiến';
+    BirthDate,
+    Address
+FROM EMPLOYEES
+WHERE CONCAT_WS(' ', LastName, MiddleName, FirstName) = N'Dinh Ba Tien';
 GO
 
 
@@ -88,9 +88,9 @@ GO
 -- List employees whose birth year
 -- is between 1960 and 1965.
 
-SELECT CONCAT_WS(' ',HONV,TENLOT,TENNV) AS HOTEN_NV
-FROM NHANVIEN
-WHERE YEAR(NGSINH) BETWEEN 1960 AND 1965;
+SELECT CONCAT_WS(' ', LastName, MiddleName, FirstName) AS FullName
+FROM EMPLOYEES
+WHERE YEAR(BirthDate) BETWEEN 1960 AND 1965;
 GO
 
 
@@ -98,9 +98,9 @@ GO
 -- List employees and their ages.
 
 SELECT
-    CONCAT_WS(' ',HONV,TENLOT,TENNV) AS HOTEN_NV,
-    DATEDIFF(YEAR,NGSINH,GETDATE()) AS TUOI_NV
-FROM NHANVIEN;
+    CONCAT_WS(' ', LastName, MiddleName, FirstName) AS FullName,
+    DATEDIFF(YEAR, BirthDate, GETDATE()) AS Age
+FROM EMPLOYEES;
 GO
 
 
@@ -109,21 +109,21 @@ GO
 -- of employees with ID '001'.
 
 SELECT
-    CONCAT_WS(' ',HOTN,TENTN) AS HOTEN_THANNHAN,
-    MANV
-FROM THANNHAN
-WHERE DATEDIFF(YEAR,NGAYSINH,GETDATE()) < 18
-    AND MANV = '001';
+    CONCAT_WS(' ', LastName, FirstName) AS DependentName,
+    EmployeeId
+FROM DEPENDENTS
+WHERE DATEDIFF(YEAR, BirthDate, GETDATE()) < 18
+    AND EmployeeId = '001';
 GO
 
 
 -- Question 11
 -- List all female employees over 30 years old.
 
-SELECT CONCAT_WS(' ',HONV,TENLOT,TENNV) AS HOTEN_NV
-FROM NHANVIEN
-WHERE PHAI = N'Nữ'
-    AND DATEDIFF(YEAR,NGSINH,GETDATE()) > 30;
+SELECT CONCAT_WS(' ', LastName, MiddleName, FirstName) AS FullName
+FROM EMPLOYEES
+WHERE Gender = N'Female'
+    AND DATEDIFF(YEAR, BirthDate, GETDATE()) > 30;
 GO
 
 
@@ -132,11 +132,11 @@ GO
 -- and department locations.
 
 SELECT
-    pb.TENPHG,
-    ddp.DIADIEM
-FROM PHONGBAN pb
-INNER JOIN DIADIEMPHG ddp
-    ON ddp.MAPHG = pb.MAPHG;
+    d.DepartmentName,
+    dl.Location
+FROM DEPARTMENTS d
+INNER JOIN DEPARTMENT_LOCATIONS dl
+    ON dl.DepartmentId = d.DepartmentId;
 GO
 
 
@@ -144,42 +144,42 @@ GO
 -- Find the names of department managers for each department.
 
 SELECT DISTINCT
-    pb.TENPHG,
-    CONCAT_WS(' ',HONV,TENLOT,TENNV) AS HOTEN_TRUONGPHONG
-FROM PHONGBAN pb
-INNER JOIN NHANVIEN nv
-    ON nv.MANV = pb.TRGPHG;
+    d.DepartmentName,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS ManagerName
+FROM DEPARTMENTS d
+INNER JOIN EMPLOYEES e
+    ON e.EmployeeId = d.ManagerId;
 GO
 
 
 -- Question 14
--- Find TENDA, MADA, DDIEM_DA, TENPHG, MAPHG, TRPHG, NGNC.
+-- Find ProjectName, ProjectId, Location, DepartmentName, DepartmentId, ManagerId, ManagerStartDate.
 
 SELECT
-    d.TENDA,
-    d.MADA,
-    d.DDIEM_DA,
-    pb.TENPHG,
-    pb.MAPHG,
-    pb.TRGPHG,
-    pb.NGNC
-FROM DEAN d
-INNER JOIN PHONGBAN pb
-    ON pb.MAPHG = d.PHONG;
+    p.ProjectName,
+    p.ProjectId,
+    p.Location,
+    d.DepartmentName,
+    d.DepartmentId,
+    d.ManagerId,
+    d.ManagerStartDate
+FROM PROJECTS p
+INNER JOIN DEPARTMENTS d
+    ON d.DepartmentId = p.DepartmentId;
 GO
 
 
 -- Question 15
 -- Find the names and addresses of all employees
--- in the 'Nghiên cứu' department.
+-- in the 'Research' department.
 
 SELECT
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    nv.DCHI
-FROM NHANVIEN nv
-INNER JOIN PHONGBAN pb
-    ON pb.MAPHG = nv.PHONG
-WHERE pb.TENPHG = N'Nghiên cứu';
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName,
+    e.Address
+FROM EMPLOYEES e
+INNER JOIN DEPARTMENTS d
+    ON d.DepartmentId = e.DepartmentId
+WHERE d.DepartmentName = N'Research';
 GO
 
 
@@ -187,85 +187,85 @@ GO
 -- Find the names of female employees and their dependents' names.
 
 SELECT
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    CONCAT_WS(' ',tn.HOTN,tn.TENTN) AS HOTEN_THANNHAN
-FROM NHANVIEN nv
-INNER JOIN THANNHAN tn
-    ON tn.MANV = nv.MANV
-WHERE nv.PHAI = N'Nữ';
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName,
+    CONCAT_WS(' ', dep.LastName, dep.FirstName) AS DependentName
+FROM EMPLOYEES e
+INNER JOIN DEPENDENTS dep
+    ON dep.EmployeeId = e.EmployeeId
+WHERE e.Gender = N'Female';
 GO
 
 
 -- Question 17
--- Find the IDs and names of employees in the 'Nghiên Cứu' department
--- participating in project 'Tin Học Hóa' working
+-- Find the IDs and names of employees in the 'Research' department
+-- participating in project 'Computerization' working
 -- 20 hours/week.
 
 SELECT
-    nv.MANV,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
-FROM NHANVIEN nv
-INNER JOIN PHONGBAN pb
-    ON pb.MAPHG = nv.PHONG
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA
-WHERE pb.TENPHG = N'Nghiên Cứu'
-    AND d.TENDA = N'Tin Học Hóa'
-    AND pc.THOIGIAN = 20;
+    e.EmployeeId,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName
+FROM EMPLOYEES e
+INNER JOIN DEPARTMENTS d
+    ON d.DepartmentId = e.DepartmentId
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId
+WHERE d.DepartmentName = N'Research'
+    AND p.ProjectName = N'Computerization'
+    AND a.HoursWorked = 20;
 GO
 
 
 -- Question 18
--- For every project in 'Hà Nội', list project IDs (MADA),
+-- For every project in 'Hanoi', list project IDs (ProjectId),
 -- and the name of the department controlling the project.
 
 SELECT
-    d.MADA,
-    pb.TENPHG
-FROM DEAN d
-INNER JOIN PHONGBAN pb
-    ON pb.MAPHG = d.PHONG
-WHERE d.DDIEM_DA = N'Hà Nội';
+    p.ProjectId,
+    d.DepartmentName
+FROM PROJECTS p
+INNER JOIN DEPARTMENTS d
+    ON d.DepartmentId = p.DepartmentId
+WHERE p.Location = N'Hanoi';
 GO
 
 
 -- Question 19
--- For each project in 'Hà Nội', list the project name,
+-- For each project in 'Hanoi', list the project name,
 -- department name, full name and start date as manager of the manager
 -- of the department controlling that project.
 
 SELECT
-    d.TENDA,
-    pb.TENPHG,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_TRGPHONG,
-    pb.NGNC
-FROM DEAN d
-INNER JOIN PHONGBAN pb
-    ON pb.MAPHG = d.PHONG
-INNER JOIN NHANVIEN nv
-    ON nv.MANV = pb.TRGPHG
-WHERE d.DDIEM_DA = N'Hà Nội';
+    p.ProjectName,
+    d.DepartmentName,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS ManagerName,
+    d.ManagerStartDate
+FROM PROJECTS p
+INNER JOIN DEPARTMENTS d
+    ON d.DepartmentId = p.DepartmentId
+INNER JOIN EMPLOYEES e
+    ON e.EmployeeId = d.ManagerId
+WHERE p.Location = N'Hanoi';
 GO
 
 
 -- Question 20
--- For each project in 'Hà Nội', list the department name (PHONG),
--- manager full name (HONV, TENLOT, TENNV)
--- as well as address (DCHI) and birth date (NGSINH) of that manager.
+-- For each project in 'Hanoi', list the department name (DepartmentName),
+-- manager full name (LastName, MiddleName, FirstName)
+-- as well as address (Address) and birth date (BirthDate) of that manager.
 
 SELECT
-    pb.TENPHG,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    nv.DCHI,
-    nv.NGSINH
-FROM PHONGBAN pb
-INNER JOIN DEAN d
-    ON d.PHONG = pb.MAPHG
-INNER JOIN NHANVIEN nv
-    ON nv.MANV = pb.TRGPHG
-WHERE d.DDIEM_DA = N'Hà Nội';
+    d.DepartmentName,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS ManagerName,
+    e.Address,
+    e.BirthDate
+FROM DEPARTMENTS d
+INNER JOIN PROJECTS p
+    ON p.DepartmentId = d.DepartmentId
+INNER JOIN EMPLOYEES e
+    ON e.EmployeeId = d.ManagerId
+WHERE p.Location = N'Hanoi';
 GO
 
 
@@ -274,11 +274,11 @@ GO
 -- and their direct supervisor's full name.
 
 SELECT
-    CONCAT_WS(' ',nv1.HONV,nv1.TENLOT,nv1.TENNV) AS HOTEN_NV,
-    CONCAT_WS(' ',nv2.HONV,nv2.TENLOT,nv2.TENNV) AS HOTEN_NQUANLY
-FROM NHANVIEN nv1
-LEFT JOIN NHANVIEN nv2
-    ON nv2.MANV = nv1.MA_NQL;
+    CONCAT_WS(' ', e1.LastName, e1.MiddleName, e1.FirstName) AS EmployeeName,
+    CONCAT_WS(' ', e2.LastName, e2.MiddleName, e2.FirstName) AS SupervisorName
+FROM EMPLOYEES e1
+LEFT JOIN EMPLOYEES e2
+    ON e2.EmployeeId = e1.SupervisorId;
 GO
 
 
@@ -287,100 +287,100 @@ GO
 -- of the manager of the department the employee works in.
 
 SELECT
-    CONCAT_WS(' ',nv1.HONV,nv1.TENLOT,nv1.TENNV) AS HOTEN_NV,
-    CONCAT_WS(' ',nv2.HONV,nv2.TENLOT,nv2.TENNV) AS HOTEN_TRGPHG
-FROM NHANVIEN nv1
-LEFT JOIN PHONGBAN pb
-    ON pb.MAPHG = nv1.PHONG
-LEFT JOIN NHANVIEN nv2
-    ON nv2.MANV = pb.TRGPHG;
+    CONCAT_WS(' ', e1.LastName, e1.MiddleName, e1.FirstName) AS EmployeeName,
+    CONCAT_WS(' ', e2.LastName, e2.MiddleName, e2.FirstName) AS ManagerName
+FROM EMPLOYEES e1
+LEFT JOIN DEPARTMENTS d
+    ON d.DepartmentId = e1.DepartmentId
+LEFT JOIN EMPLOYEES e2
+    ON e2.EmployeeId = d.ManagerId;
 GO
 
 
 -- Question 23
--- List employee full names (HONV, TENLOT, TENNV)
+-- List employee full names (LastName, MiddleName, FirstName)
 -- and the names of projects they participate in, if any.
 
 SELECT
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    d.TENDA
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA;
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName,
+    p.ProjectName
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId;
 GO
 
 
 -- Question 24
--- List the names of projects that employee 'Đinh Bá Tiến'
+-- List the names of projects that employee 'Dinh Ba Tien'
 -- has participated in.
 
 SELECT
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    d.TENDA
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA
-WHERE CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) = N'Đinh Bá Tiến';
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName,
+    p.ProjectName
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId
+WHERE CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) = N'Dinh Ba Tien';
 GO
 
 
 -- Question 25
 -- List the number of projects in the company.
 
-SELECT COUNT(MADA) AS SL_DEAN
-FROM DEAN;
+SELECT COUNT(ProjectId) AS TotalProjects
+FROM PROJECTS;
 GO
 
 
 -- Question 26
--- List the number of projects controlled by the 'Nghiên Cứu' department.
+-- List the number of projects controlled by the 'Research' department.
 
-SELECT COUNT(d.MADA) AS SL_DEAN
-FROM DEAN d
-INNER JOIN PHONGBAN pb
-    ON pb.MAPHG = d.PHONG
-WHERE pb.TENPHG = N'Nghiên Cứu';
+SELECT COUNT(p.ProjectId) AS TotalProjects
+FROM PROJECTS p
+INNER JOIN DEPARTMENTS d
+    ON d.DepartmentId = p.DepartmentId
+WHERE d.DepartmentName = N'Research';
 GO
 
 
 -- Question 27
 -- List the average salary of all female employees.
 
-SELECT AVG(MLUONG) AS LUONG_TB
-FROM NHANVIEN
-WHERE PHAI = N'Nữ';
+SELECT AVG(Salary) AS AverageSalary
+FROM EMPLOYEES
+WHERE Gender = N'Female';
 GO
 
 
 -- Question 28
--- List the number of dependents of employee 'Đinh Bá Tiến'.
+-- List the number of dependents of employee 'Dinh Ba Tien'.
 
-SELECT COUNT(tn.TENTN) AS SO_THAN_NHAN
-FROM THANNHAN tn
-INNER JOIN NHANVIEN nv
-    ON nv.MANV = tn.MANV
-WHERE CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) = N'Đinh Bá Tiến';
+SELECT COUNT(dep.FirstName) AS DependentCount
+FROM DEPENDENTS dep
+INNER JOIN EMPLOYEES e
+    ON e.EmployeeId = dep.EmployeeId
+WHERE CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) = N'Dinh Ba Tien';
 GO
 
 
 -- Question 29
--- For each project, list the project name (TENDA)
+-- For each project, list the project name (ProjectName)
 -- and the total weekly working hours
 -- of all employees participating in that project.
 
 SELECT
-    d.TENDA,
-    SUM(pc.THOIGIAN) AS TONGSOGIO_LV
-FROM DEAN d
-INNER JOIN PHANCONG pc
-    ON pc.MADA = d.MADA
+    p.ProjectName,
+    SUM(a.HoursWorked) AS TotalHoursWorked
+FROM PROJECTS p
+INNER JOIN ASSIGNMENTS a
+    ON a.ProjectId = p.ProjectId
 GROUP BY
-    d.MADA,
-    d.TENDA;
+    p.ProjectId,
+    p.ProjectName;
 GO
 
 
@@ -389,15 +389,15 @@ GO
 -- in that project.
 
 SELECT
-    d.MADA,
-    d.TENDA,
-    COUNT(DISTINCT pc.MANV) AS SL_NV_THAMGIA
-FROM DEAN d
-INNER JOIN PHANCONG pc
-    ON pc.MADA = d.MADA
+    p.ProjectId,
+    p.ProjectName,
+    COUNT(DISTINCT a.EmployeeId) AS EmployeeCount
+FROM PROJECTS p
+INNER JOIN ASSIGNMENTS a
+    ON a.ProjectId = p.ProjectId
 GROUP BY
-    d.MADA,
-    d.TENDA;
+    p.ProjectId,
+    p.ProjectName;
 GO
 
 
@@ -406,32 +406,32 @@ GO
 -- in this project.
 
 SELECT
-    d.TENDA,
-    COUNT(DISTINCT pc.MANV) AS SL_CONGVIEC
-FROM DEAN d
-INNER JOIN PHANCONG pc
-    ON pc.MADA = d.MADA
+    p.ProjectName,
+    COUNT(DISTINCT a.EmployeeId) AS TaskCount
+FROM PROJECTS p
+INNER JOIN ASSIGNMENTS a
+    ON a.ProjectId = p.ProjectId
 GROUP BY
-    d.MADA,
-    d.TENDA;
+    p.ProjectId,
+    p.ProjectName;
 GO
 
 
 -- Question 32
--- For each task in the project named 'Đào Tạo',
+-- For each task in the project named 'Training',
 -- list the number of assigned employees.
 
 SELECT
-    d.MADA,
-    d.TENDA,
-    COUNT(DISTINCT pc.MANV) AS SL_NV_DUOCPC
-FROM DEAN d
-INNER JOIN PHANCONG pc
-    ON pc.MADA = d.MADA
-WHERE d.TENDA = N'Đào Tạo'
+    p.ProjectId,
+    p.ProjectName,
+    COUNT(DISTINCT a.EmployeeId) AS AssignedEmployeeCount
+FROM PROJECTS p
+INNER JOIN ASSIGNMENTS a
+    ON a.ProjectId = p.ProjectId
+WHERE p.ProjectName = N'Training'
 GROUP BY
-    d.MADA,
-    d.TENDA;
+    p.ProjectId,
+    p.ProjectName;
 GO
 
 
@@ -440,16 +440,16 @@ GO
 -- and how many dependents that employee has.
 
 SELECT
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    COUNT(DISTINCT tn.TENTN) AS TN_CUANV
-FROM NHANVIEN nv
-LEFT JOIN THANNHAN tn
-    ON tn.MANV = nv.MANV
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName,
+    COUNT(DISTINCT dep.FirstName) AS DependentCount
+FROM EMPLOYEES e
+LEFT JOIN DEPENDENTS dep
+    ON dep.EmployeeId = e.EmployeeId
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV;
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName;
 GO
 
 
@@ -458,34 +458,34 @@ GO
 -- they directly supervise.
 
 SELECT
-    nv_ql.MANV,
-    CONCAT_WS(' ', nv_ql.HONV, nv_ql.TENLOT, nv_ql.TENNV) AS HOTEN_NQL,
-    COUNT(nv_duoi.MANV) AS SL_NV_DUOC_QL
-FROM NHANVIEN nv_ql
-LEFT JOIN NHANVIEN nv_duoi
-    ON nv_duoi.MA_NQL = nv_ql.MANV
+    sup.EmployeeId,
+    CONCAT_WS(' ', sup.LastName, sup.MiddleName, sup.FirstName) AS SupervisorName,
+    COUNT(sub.EmployeeId) AS SupervisedCount
+FROM EMPLOYEES sup
+LEFT JOIN EMPLOYEES sub
+    ON sub.SupervisorId = sup.EmployeeId
 GROUP BY
-    nv_ql.MANV,
-    nv_ql.HONV,
-    nv_ql.TENLOT,
-    nv_ql.TENNV;
+    sup.EmployeeId,
+    sup.LastName,
+    sup.MiddleName,
+    sup.FirstName;
 GO
 
 
 -- Question 35
--- For each department, list the department name (TENPHG)
+-- For each department, list the department name (DepartmentName)
 -- and the average salary of employees working
 -- for that department.
 
 SELECT
-    pb.TENPHG,
-    AVG(nv.MLUONG) AS LUONG_TB
-FROM PHONGBAN pb
-INNER JOIN NHANVIEN nv
-    ON nv.PHONG = pb.MAPHG
+    d.DepartmentName,
+    AVG(e.Salary) AS AverageSalary
+FROM DEPARTMENTS d
+INNER JOIN EMPLOYEES e
+    ON e.DepartmentId = d.DepartmentId
 GROUP BY
-    pb.MAPHG,
-    pb.TENPHG;
+    d.DepartmentId,
+    d.DepartmentName;
 GO
 
 
@@ -495,15 +495,15 @@ GO
 -- in that department.
 
 SELECT
-    pb.TENPHG,
-    COUNT(nv.MANV) AS SL_NHANVIEN
-FROM PHONGBAN pb
-INNER JOIN NHANVIEN nv
-    ON nv.PHONG = pb.MAPHG
+    d.DepartmentName,
+    COUNT(e.EmployeeId) AS EmployeeCount
+FROM DEPARTMENTS d
+INNER JOIN EMPLOYEES e
+    ON e.DepartmentId = d.DepartmentId
 GROUP BY
-    pb.MAPHG,
-    pb.TENPHG
-HAVING AVG(nv.MLUONG) > 30000;
+    d.DepartmentId,
+    d.DepartmentName
+HAVING AVG(e.Salary) > 30000;
 GO
 
 
@@ -512,14 +512,14 @@ GO
 -- and the number of projects that department controls.
 
 SELECT
-    pb.TENPHG,
-    COUNT(d.MADA) AS SL_DEAN
-FROM PHONGBAN pb
-LEFT JOIN DEAN d
-    ON d.PHONG = pb.MAPHG
+    d.DepartmentName,
+    COUNT(p.ProjectId) AS ProjectCount
+FROM DEPARTMENTS d
+LEFT JOIN PROJECTS p
+    ON p.DepartmentId = d.DepartmentId
 GROUP BY
-    pb.MAPHG,
-    pb.TENPHG;
+    d.DepartmentId,
+    d.DepartmentName;
 GO
 
 
@@ -529,21 +529,21 @@ GO
 -- and the number of projects that department controls.
 
 SELECT
-    pb.TENPHG,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_TRGPHG,
-    COUNT(d.MADA) AS SL_DA
-FROM PHONGBAN pb
-LEFT JOIN NHANVIEN nv
-    ON nv.MANV = pb.TRGPHG
-LEFT JOIN DEAN d
-    ON d.PHONG = pb.MAPHG
+    d.DepartmentName,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS ManagerName,
+    COUNT(p.ProjectId) AS ProjectCount
+FROM DEPARTMENTS d
+LEFT JOIN EMPLOYEES e
+    ON e.EmployeeId = d.ManagerId
+LEFT JOIN PROJECTS p
+    ON p.DepartmentId = d.DepartmentId
 GROUP BY
-    pb.MAPHG,
-    pb.TENPHG,
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV;
+    d.DepartmentId,
+    d.DepartmentName,
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName;
 GO
 
 
@@ -551,125 +551,125 @@ GO
 -- List the number of projects taking place at each location.
 
 SELECT
-    DDIEM_DA,
-    COUNT(MADA) AS SODEAN
-FROM DEAN
-GROUP BY DDIEM_DA;
+    Location,
+    COUNT(ProjectId) AS ProjectCount
+FROM PROJECTS
+GROUP BY Location;
 GO
 
 
 -- Question 40
--- List projects (MADA) that have: an employee with last name
--- (HONV) 'Dinh' or a department manager controlling the project
--- with last name (HONV) 'Dinh'.
+-- List projects (ProjectId) that have: an employee with last name
+-- (LastName) 'Dinh' or a department manager controlling the project
+-- with last name (LastName) 'Dinh'.
 
-SELECT DISTINCT d.MADA
-FROM DEAN d
-LEFT JOIN PHANCONG pc
-    ON pc.MADA = d.MADA
-INNER JOIN NHANVIEN nv_pc
-    ON nv_pc.MANV = pc.MANV
-LEFT JOIN PHONGBAN pb
-    ON pb.MAPHG = d.PHONG
-LEFT JOIN NHANVIEN nv_tp
-    ON nv_tp.MANV = pb.TRGPHG
-WHERE nv_pc.HONV = N'Đinh'
-    OR nv_tp.HONV = N'Đinh';
+SELECT DISTINCT p.ProjectId
+FROM PROJECTS p
+LEFT JOIN ASSIGNMENTS a
+    ON a.ProjectId = p.ProjectId
+INNER JOIN EMPLOYEES e_assigned
+    ON e_assigned.EmployeeId = a.EmployeeId
+LEFT JOIN DEPARTMENTS d
+    ON d.DepartmentId = p.DepartmentId
+LEFT JOIN EMPLOYEES e_mgr
+    ON e_mgr.EmployeeId = d.ManagerId
+WHERE e_assigned.LastName = N'Dinh'
+    OR e_mgr.LastName = N'Dinh';
 GO
 
 
 -- Question 41
--- List employees (HONV, TENLOT, TENNV)
+-- List employees (LastName, MiddleName, FirstName)
 -- with more than 2 dependents.
 
 SELECT
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-FROM NHANVIEN nv
-INNER JOIN THANNHAN tn
-    ON tn.MANV = nv.MANV
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+FROM EMPLOYEES e
+INNER JOIN DEPENDENTS dep
+    ON dep.EmployeeId = e.EmployeeId
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-HAVING COUNT(tn.TENTN) > 2;
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+HAVING COUNT(dep.FirstName) > 2;
 GO
 
 
 -- Question 42
--- List employees (HONV, TENLOT, TENNV)
+-- List employees (LastName, MiddleName, FirstName)
 -- who have no dependents.
 
 SELECT
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-FROM NHANVIEN nv
-LEFT JOIN THANNHAN tn
-    ON tn.MANV = nv.MANV
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+FROM EMPLOYEES e
+LEFT JOIN DEPENDENTS dep
+    ON dep.EmployeeId = e.EmployeeId
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-HAVING COUNT(tn.TENTN) = 0;
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+HAVING COUNT(dep.FirstName) = 0;
 GO
 
 
 -- Question 43
--- List department managers (HONV, TENLOT, TENNV)
+-- List department managers (LastName, MiddleName, FirstName)
 -- who have at least one dependent.
 
 SELECT
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-FROM NHANVIEN nv
-INNER JOIN PHONGBAN pb
-    ON pb.TRGPHG = nv.MANV
-INNER JOIN THANNHAN tn
-    ON tn.MANV = nv.MANV
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+FROM EMPLOYEES e
+INNER JOIN DEPARTMENTS d
+    ON d.ManagerId = e.EmployeeId
+INNER JOIN DEPENDENTS dep
+    ON dep.EmployeeId = e.EmployeeId
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-HAVING COUNT(tn.TENTN) >= 1;
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+HAVING COUNT(dep.FirstName) >= 1;
 GO
 
 
 -- Question 44
--- Find the last name (HONV) of department managers who have no family/dependents.
+-- Find the last name (LastName) of department managers who have no family/dependents.
 
-SELECT DISTINCT nv.HONV
-FROM NHANVIEN nv
-INNER JOIN PHONGBAN pb
-    ON pb.TRGPHG = nv.MANV
+SELECT DISTINCT e.LastName
+FROM EMPLOYEES e
+INNER JOIN DEPARTMENTS d
+    ON d.ManagerId = e.EmployeeId
 WHERE NOT EXISTS
 (
     SELECT 1
-    FROM THANNHAN tn
-    WHERE tn.MANV = nv.MANV
+    FROM DEPENDENTS dep
+    WHERE dep.EmployeeId = e.EmployeeId
 );
 GO
 
 
 -- Question 45
--- List employee full names (HONV, TENLOT, TENNV)
+-- List employee full names (LastName, MiddleName, FirstName)
 -- with a salary higher than the average salary
--- of the 'Nghiên cứu' department.
+-- of the 'Research' department.
 
-SELECT CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
-FROM NHANVIEN nv
-WHERE nv.MLUONG >
+SELECT CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName
+FROM EMPLOYEES e
+WHERE e.Salary >
 (
-    SELECT (nv2.MLUONG)
-    FROM NHANVIEN nv2
-    INNER JOIN PHONGBAN pb
-        ON pb.MAPHG = nv2.PHONG
-    WHERE pb.TENPHG = N'Nghiên cứu'
+    SELECT AVG(e2.Salary)
+    FROM EMPLOYEES e2
+    INNER JOIN DEPARTMENTS d
+        ON d.DepartmentId = e2.DepartmentId
+    WHERE d.DepartmentName = N'Research'
 );
 GO
 
@@ -679,44 +679,44 @@ GO
 -- of the department with the most employees.
 
 SELECT TOP 1
-    pb.TENPHG,
-    CONCAT_WS(' ',nv_tp.HONV,nv_tp.TENLOT,nv_tp.TENNV) AS HOTEN_TRGPHG
-FROM PHONGBAN pb
-INNER JOIN NHANVIEN nv
-    ON nv.PHONG = pb.MAPHG
-INNER JOIN NHANVIEN nv_tp
-    ON nv_tp.MANV = pb.TRGPHG
+    d.DepartmentName,
+    CONCAT_WS(' ', e_mgr.LastName, e_mgr.MiddleName, e_mgr.FirstName) AS ManagerName
+FROM DEPARTMENTS d
+INNER JOIN EMPLOYEES e
+    ON e.DepartmentId = d.DepartmentId
+INNER JOIN EMPLOYEES e_mgr
+    ON e_mgr.EmployeeId = d.ManagerId
 GROUP BY
-    pb.MAPHG,
-    pb.TENPHG,
-    nv_tp.HONV,
-    nv_tp.TENLOT,
-    nv_tp.TENNV
-ORDER BY COUNT(nv.MANV) DESC;
+    d.DepartmentId,
+    d.DepartmentName,
+    e_mgr.LastName,
+    e_mgr.MiddleName,
+    e_mgr.FirstName
+ORDER BY COUNT(e.EmployeeId) DESC;
 GO
 
 
 -- Question 47
--- Find full names (HONV, TENLOT, TENNV) and addresses (DCHI)
--- of employees working on a project in 'TP HCM'
+-- Find full names (LastName, MiddleName, FirstName) and addresses (Address)
+-- of employees working on a project in 'Ho Chi Minh City'
 -- whose own department is not located in
--- 'TP HCM'.
+-- 'Ho Chi Minh City'.
 
 SELECT DISTINCT
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    nv.DCHI
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA
-WHERE d.DDIEM_DA LIKE N'%Tp HCM%'
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName,
+    e.Address
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId
+WHERE p.Location LIKE N'%Ho Chi Minh City%'
     AND NOT EXISTS
     (
         SELECT 1
-        FROM DIADIEMPHG dd
-        WHERE dd.MAPHG = nv.PHONG
-            AND dd.DIADIEM LIKE N'%Tp HCM%'
+        FROM DEPARTMENT_LOCATIONS dl
+        WHERE dl.DepartmentId = e.DepartmentId
+            AND dl.Location LIKE N'%Ho Chi Minh City%'
     );
 GO
 
@@ -727,76 +727,76 @@ GO
 -- is not located in that city.
 
 SELECT DISTINCT
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV,
-    nv.DCHI
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA
-WHERE d.DDIEM_DA IS NOT NULL
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName,
+    e.Address
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId
+WHERE p.Location IS NOT NULL
     AND NOT EXISTS
     (
         SELECT 1
-        FROM DIADIEMPHG dd
-        WHERE dd.MAPHG = nv.PHONG
-            AND dd.DIADIEM = d.DDIEM_DA
+        FROM DEPARTMENT_LOCATIONS dl
+        WHERE dl.DepartmentId = e.DepartmentId
+            AND dl.Location = p.Location
     );
 GO
 
 
 -- Question 49
--- List employees (HONV, TENLOT, TENNV)
+-- List employees (LastName, MiddleName, FirstName)
 -- working on every project of the company.
 
 SELECT
-    nv.MANV,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-WHERE (SELECT COUNT(*) FROM DEAN) > 0
+    e.EmployeeId,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+WHERE (SELECT COUNT(*) FROM PROJECTS) > 0
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-HAVING COUNT(DISTINCT pc.MADA) =
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+HAVING COUNT(DISTINCT a.ProjectId) =
 (
     SELECT COUNT(*)
-    FROM DEAN
+    FROM PROJECTS
 );
 GO
 
 
 -- Question 50
--- List employees (HONV, TENLOT, TENNV)
+-- List employees (LastName, MiddleName, FirstName)
 -- assigned to all projects controlled by department
--- 'Nghien cuu'.
+-- 'Research'.
 
 SELECT
-    nv.MANV,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA
-INNER JOIN PHONGBAN pb
-    ON pb.MAPHG = d.PHONG
-WHERE pb.TENPHG = N'Nghiên cứu'
+    e.EmployeeId,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId
+INNER JOIN DEPARTMENTS d
+    ON d.DepartmentId = p.DepartmentId
+WHERE d.DepartmentName = N'Research'
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-HAVING COUNT(DISTINCT pc.MADA) =
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+HAVING COUNT(DISTINCT a.ProjectId) =
 (
     SELECT COUNT(*)
-    FROM DEAN d2
-    INNER JOIN PHONGBAN pb2
-        ON pb2.MAPHG = d2.PHONG
-    WHERE pb2.TENPHG = N'Nghiên cứu'
+    FROM PROJECTS p2
+    INNER JOIN DEPARTMENTS d2
+        ON d2.DepartmentId = p2.DepartmentId
+    WHERE d2.DepartmentName = N'Research'
 );
 GO
 
@@ -806,137 +806,137 @@ GO
 -- controlled by the department the employee belongs to.
 
 SELECT
-    nv.MANV,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA
-WHERE d.PHONG = nv.PHONG
+    e.EmployeeId,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId
+WHERE p.DepartmentId = e.DepartmentId
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV,
-    nv.PHONG
-HAVING COUNT(DISTINCT pc.MADA) =
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName,
+    e.DepartmentId
+HAVING COUNT(DISTINCT a.ProjectId) =
 (
     SELECT COUNT(*)
-    FROM DEAN d2
-    WHERE d2.PHONG = nv.PHONG
+    FROM PROJECTS p2
+    WHERE p2.DepartmentId = e.DepartmentId
 );
 GO
 
 
 -- Question 52
--- Find employees (HONV, TENLOT, TENNV)
--- assigned to all projects that employee 'Đinh Bá Tiến'
+-- Find employees (LastName, MiddleName, FirstName)
+-- assigned to all projects that employee 'Dinh Ba Tien'
 -- works on.
 
 SELECT
-    nv.MANV,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-WHERE pc.MADA IN
+    e.EmployeeId,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+WHERE a.ProjectId IN
 (
-    SELECT pc2.MADA
-    FROM PHANCONG pc2
-    INNER JOIN NHANVIEN nv2
-        ON nv2.MANV = pc2.MANV
-    WHERE CONCAT_WS(' ',nv2.HONV,nv2.TENLOT,nv2.TENNV) = N'Đinh Bá Tiến'
+    SELECT a2.ProjectId
+    FROM ASSIGNMENTS a2
+    INNER JOIN EMPLOYEES e2
+        ON e2.EmployeeId = a2.EmployeeId
+    WHERE CONCAT_WS(' ', e2.LastName, e2.MiddleName, e2.FirstName) = N'Dinh Ba Tien'
 )
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-HAVING COUNT(DISTINCT pc.MADA) =
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+HAVING COUNT(DISTINCT a.ProjectId) =
 (
-    SELECT COUNT(DISTINCT pc3.MADA)
-    FROM PHANCONG pc3
-    INNER JOIN NHANVIEN nv3
-        ON nv3.MANV = pc3.MANV
-    WHERE CONCAT_WS(' ',nv3.HONV,nv3.TENLOT,nv3.TENNV) = N'Đinh Bá Tiến'
+    SELECT COUNT(DISTINCT a3.ProjectId)
+    FROM ASSIGNMENTS a3
+    INNER JOIN EMPLOYEES e3
+        ON e3.EmployeeId = a3.EmployeeId
+    WHERE CONCAT_WS(' ', e3.LastName, e3.MiddleName, e3.FirstName) = N'Dinh Ba Tien'
 );
 GO
 
 
 -- Question 53
 -- List employees assigned to all
--- tasks in project 'Sản phẩm X'.
+-- tasks in project 'Product X'.
 
 SELECT
-    nv.MANV,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA
-WHERE d.TENDA = N'Sản phẩm X'
+    e.EmployeeId,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId
+WHERE p.ProjectName = N'Product X'
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
 HAVING COUNT(*) =
 (
     SELECT COUNT(*)
-    FROM PHANCONG pc2
-    INNER JOIN DEAN d2
-        ON d2.MADA = pc2.MADA
-    WHERE d2.TENDA = N'Sản phẩm X'
+    FROM ASSIGNMENTS a2
+    INNER JOIN PROJECTS p2
+        ON p2.ProjectId = a2.ProjectId
+    WHERE p2.ProjectName = N'Product X'
 );
 GO
 
 
 -- Question 54
 -- List employees participating in
--- all projects in TP HCM.
+-- all projects in Ho Chi Minh City.
 
 SELECT
-    nv.MANV,
-    CONCAT_WS(' ',nv.HONV,nv.TENLOT,nv.TENNV) AS HOTEN_NV
-FROM NHANVIEN nv
-INNER JOIN PHANCONG pc
-    ON pc.MANV = nv.MANV
-INNER JOIN DEAN d
-    ON d.MADA = pc.MADA
-WHERE d.DDIEM_DA LIKE N'%Tp HCM%'
+    e.EmployeeId,
+    CONCAT_WS(' ', e.LastName, e.MiddleName, e.FirstName) AS FullName
+FROM EMPLOYEES e
+INNER JOIN ASSIGNMENTS a
+    ON a.EmployeeId = e.EmployeeId
+INNER JOIN PROJECTS p
+    ON p.ProjectId = a.ProjectId
+WHERE p.Location LIKE N'%Ho Chi Minh City%'
 GROUP BY
-    nv.MANV,
-    nv.HONV,
-    nv.TENLOT,
-    nv.TENNV
-HAVING COUNT(DISTINCT pc.MADA) =
+    e.EmployeeId,
+    e.LastName,
+    e.MiddleName,
+    e.FirstName
+HAVING COUNT(DISTINCT a.ProjectId) =
 (
     SELECT COUNT(*)
-    FROM DEAN d2
-    WHERE d2.DDIEM_DA LIKE N'%Tp HCM%'
+    FROM PROJECTS p2
+    WHERE p2.Location LIKE N'%Ho Chi Minh City%'
 );
 GO
 
 
 -- Question 55
--- List departments controlling all projects in TP HCM.
+-- List departments controlling all projects in Ho Chi Minh City.
 
 SELECT
-    pb.MAPHG,
-    pb.TENPHG
-FROM PHONGBAN pb
-INNER JOIN DEAN d
-    ON d.PHONG = pb.MAPHG
-WHERE d.DDIEM_DA LIKE N'%Tp HCM%'
+    d.DepartmentId,
+    d.DepartmentName
+FROM DEPARTMENTS d
+INNER JOIN PROJECTS p
+    ON p.DepartmentId = d.DepartmentId
+WHERE p.Location LIKE N'%Ho Chi Minh City%'
 GROUP BY
-    pb.MAPHG,
-    pb.TENPHG
-HAVING COUNT(DISTINCT d.MADA) =
+    d.DepartmentId,
+    d.DepartmentName
+HAVING COUNT(DISTINCT p.ProjectId) =
 (
     SELECT COUNT(*)
-    FROM DEAN d2
-    WHERE d2.DDIEM_DA LIKE N'%Tp HCM%'
+    FROM PROJECTS p2
+    WHERE p2.Location LIKE N'%Ho Chi Minh City%'
 );
 GO
